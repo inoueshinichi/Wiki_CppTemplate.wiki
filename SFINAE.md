@@ -160,7 +160,7 @@ int main(int, char**)
 struct is_class_impl
 {
   template <typename T>
-  static std::true_type check(int T::*);
+  static std::true_type check(int T::*); // `int T::*`は`void(T::*)()`でもOK
 
   template <typename T>
   static std::false_type check(...);
