@@ -133,7 +133,7 @@ struct has_iterator_impl
 
 // 判別用クラス
 template <typename T>
-class has_iterator : public decltype(has_iterator_impl::check<T>(nullptr))
+class has_iterator : public decltype(has_iterator_impl::check<T>(nullptr)) // decletypeで一時変数から型を取得(std::true_type or std::false_type)
 {};
 
 /* 判定 */
