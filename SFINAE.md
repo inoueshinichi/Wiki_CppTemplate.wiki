@@ -3,7 +3,7 @@
 +
 +
 
-### SFINAE(Substitution Failure Is Not An Error)
+## SFINAE(Substitution Failure Is Not An Error)
 + 「置き換え失敗はエラーではない」という意味
 + テンプレート型の「置き換え失敗はエラーでない」を利用して, 静的なポリモーフィズムや関数のオーバーロードを実現する方法.
 + コンパイラは「置き換えに失敗」したら, そのテンプレート記述されたクラスや関数をスキップして別の候補を探す.
@@ -43,4 +43,35 @@ int main(int, char**)
 
 
 
-### std::enable_if
+## 型特性メタ関数
++ 型特性(type traits)
++ 型の特徴(整数型,ポインタ型,参照型,クラス,継承関係)などを判定したり, 型の特徴を操作するためのメタ関数
+
+### 簡単な型特性メタ関数の例
+```
+// 型がvoid型であるかを判定する型特性メタ関数
+template <typename T>
+struct is_void
+{
+  static const bool value {false};
+};
+
+template<>
+struct is_void<void>
+{
+  static const bool value {true};
+};
+
+// 判定
+#include <iostream>
+using namespace std;
+
+int main(int, char**)
+{
+  cout << boolalpha;
+  cout << is_void<void>::value << endl;  // true
+  cout << is_void<int>::value << endl;   // false
+  cout << is_void<char*>::value << endl; // false
+  return 0;
+}
+```
