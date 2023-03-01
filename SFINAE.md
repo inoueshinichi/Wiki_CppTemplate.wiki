@@ -191,8 +191,7 @@ int main(int, char**)
 ```
 
 ### 特定の式が有効であるかを判定する(例)
-+ 「式が有効」とは以下3つを満たすことをいう.  
-変数, 関数, 型を要素とした場合,  
++ 「式が有効」とは以下3つを満たすことをいう. 変数, 関数, 型を要素とした場合,  
 1. 要素が見えている(存在する) @warning 見えているけど(Headerに宣言はある), 実体がない(Sourceに定義がない)場合, コンパイルは通るけど, リンクエラーになるので注意
 2. 要素がクラスメンバの場合アクセス可能である
 3. 要素が関数の場合, (オーバーロード解決の結果)呼び出し可能である
@@ -204,5 +203,28 @@ int main(int, char**)
 struct is_assignable_impl
 {
   template <typename T>
-  static auto check(T*) -> decltype(std::declval<T&>() = std::
+  static auto check(T*) -> decltype(std::declval<T&>() = std::declval<const T&>(), std::true_type()); // 式が有効ならば decltype(std::true_type())となり, checkの戻り値の型はstd::true_typeになる
+
+  template <typename T>
+  static auto check(...) -> std::false_type;
+};
+
+// 判別クラス
+template <typename T>
+struct is_assignable : public decltype(is_assignable_impl::check<T>(nullptr))
+{};
+
+
+/* 判別 */
+
+struct A {};
+struct B { B& operator(const B&) = delete; };
+
+int main(int, char**)
+{
+  static_assert(is_assignable<A>::value, "Aは代入可能");  // true
+  static_assert(is_assignable<B>::value, "Bは代入不可能"); // false
+ 
+  return 0;
+}
 ```
