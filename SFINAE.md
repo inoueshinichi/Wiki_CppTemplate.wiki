@@ -189,3 +189,20 @@ int main(int, char**)
   return 0;
 }
 ```
+
+### 特定の式が有効であるかを判定する(例)
++ 「式が有効」とは以下3つを満たすことをいう.  
+変数, 関数, 型を要素とした場合,  
+1. 要素が見えている(存在する) @warning 見えているけど(Headerに宣言はある), 実体がない(Sourceに定義がない)場合, コンパイルは通るけど, リンクエラーになるので注意
+2. 要素がクラスメンバの場合アクセス可能である
+3. 要素が関数の場合, (オーバーロード解決の結果)呼び出し可能である
++ カンマ演算子(,)が左結合であることを利用する
+```
+// 代入可能か否かを判別する構造体
+#include <type_traits>
+#include <utility>
+struct is_assignable_impl
+{
+  template <typename T>
+  static auto check(T*) -> decltype(std::declval<T&>() = std::
+```
