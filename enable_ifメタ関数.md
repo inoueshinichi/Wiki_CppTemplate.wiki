@@ -13,10 +13,30 @@
 
 ### Boost版 enable_if
 ```
+// プライマリーテンプレート
+template <bool B, typename T = void>
+struct enable_if_c
+{
+  typedef T type;
+};
 
+// 部分特殊化テンプレート
+template <typename T>
+struct enable_if_c<false, T>
+{};
 
+// 判別用クラス
+template <typename Condition, typename T = void>
+struct enable_if : public enable_if_c<Condition::value, T>
+{};
 ```
-
++ enable_if_cは, テンプレートパラメータBがtrueの場合にのみ戻り値typeを定義している.
++ Bがfalseの場合, enable_if_cの戻り値typeを使おうとするとコンパイルエラーになる.
++ enable_if/enable_if_cは, 条件がtrueの場合, 戻り値であるtypeを返す. デフォルトでは, voidを返す.
++ Boost版の場合, Condition型にvalue変数が存在することが条件なので, 使い勝手が悪い.
++ 使い方 `template <typename ENTITY, boost::enable_if<boost::is_class<ENTITY>>::type* = nullptr>`をテンプレート関数やテンプレート引数につける
++ ENTITYがクラス型の場合`boost::is_class<ENTITY>>::type`は`void`型になる.
++ nullptrは型のみに代入できる構文をもつ
 
 ### C++標準(STL)版 enable_if
 ```
