@@ -8,6 +8,8 @@
 + STL版は通常のメタ関数
 + Boostのboost::enable_if_c と std::enable_if が同じ.
 + STL版std::enable_ifはboolのみを引数に取る方式.
++ Boost版にはboost::enable_ifとboost::disable_ifの2種類がある
++ STL版にはstd::disable_ifはない
 
 ### Boost版 enable_if
 ```
