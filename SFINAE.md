@@ -36,7 +36,7 @@ int main(int, char**)
   return 0;
 }
 ```
-+ `something<int>(0)`のコンパイル時に`void something<int>(int::value_type*)`の置き換えに失敗してスキップしている.
++ `something<int>(0)`のコンパイル時に`void something<int>(int::value_type*)`のインスタンス化を試みたが, 置き換えに失敗してスキップしている.
 
 ### 注意事項
 + テンプレートクラス・テンプレート関数・テンプレートメソッドは, テンプレートされている文脈が正しい場合, コンパイル時にそれらのインスタンス(オブジェクト変数)を生成する
