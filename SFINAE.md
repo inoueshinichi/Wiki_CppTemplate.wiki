@@ -274,5 +274,5 @@ int main(int, char**)
   cout << is_addable<int,int>::value << endl; // true
   cout << is_addable<float,int>::value << endl; //true
   cout << is_addable<int,float>::value << endl; // true
-  cout <, is_addable<double,int>::value << endl; // true;
+  cout << is_addable<double,int>::value << endl; // true;
 ```
