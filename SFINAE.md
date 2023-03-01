@@ -154,13 +154,14 @@ int main(int, char**)
 
 ### 型がクラスであるかを判定する(例)
 + クラス型はメンバーのアドレスを持つ
++ クラス型のみに許された構文として`int T::*`を使用しているが, 例えば, `void(T::*)()`でもOK
 ```
 // クラス判別用構造体
 #include <type_traits>
 struct is_class_impl
 {
   template <typename T>
-  static std::true_type check(int T::*); // `int T::*`は`void(T::*)()`でもOK
+  static std::true_type check(int T::*);
 
   template <typename T>
   static std::false_type check(...);
