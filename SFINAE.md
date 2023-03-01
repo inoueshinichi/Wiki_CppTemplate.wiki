@@ -29,6 +29,7 @@ void something(...)
   cout << "それ以外" << endl;
 }
 
+/* 実行 */
 int main(int, char**)
 {
   something<widget>(0); // value_typeを持っている
@@ -47,7 +48,7 @@ int main(int, char**)
 + 型特性(type traits)
 + 型の特徴(整数型,ポインタ型,参照型,クラス,継承関係)などを判定したり, 型の特徴を操作するためのメタ関数
 
-### 簡単な型特性メタ関数の例
+### 型Tが特定の型であるか否かの判別をする型特性メタ関数(例)
 ```
 /* 型がvoid型であるかを判定する型特性メタ関数 */
 // プライマリーテンプレートクラス
@@ -64,7 +65,7 @@ struct is_void<void>
   static const bool value {true};
 };
 
-// 判定
+/* 判定 */
 #include <iostream>
 using namespace std;
 
@@ -74,6 +75,46 @@ int main(int, char**)
   cout << is_void<void>::value << endl;  // true
   cout << is_void<int>::value << endl;   // false
   cout << is_void<char*>::value << endl; // false
+  return 0;
+}
+```
+
+### 型Tが特定の型を持っているか否かを判定する型特性メタ関数(例)
+```
+/* 型Tが特定の型(T::iterator*)を持っているか否かを判定する型特性メタ関数 */
+// T::iterator*を引数にもつテンプレート関数
+template <typename T>
+constexpr bool has_iterator_impl(typename T::iterator*)
+{
+  return true;
+}
+
+// T::Iterator*を引数に持たないテンプレート関数
+template <typename T>
+constexpr bool has_iterator_impl(...)
+{
+  return false;
+}
+
+// 判別用テンプレート関数
+template <typename T>
+constexpr bool has_iterator()
+{
+  return has_iterator_impl<T>(nullptr);
+}
+
+/* 判定 */
+#include <vector>
+int main(int, char**)
+{
+  static_assert(
+    has_iterator<std::vector<int>>(),
+    "vectorはiterator型を持っている");
+
+  static_assert(
+    has_iterator<int>(),
+    "intはiterator型を持っていない");
+
   return 0;
 }
 ```
