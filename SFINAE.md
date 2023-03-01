@@ -118,3 +118,36 @@ int main(int, char**)
   return 0;
 }
 ```
+
+### 型Tが特定の型を持っているか否かを判定する型特性メタ関数(標準C++ライブラリ準拠の例)
+```
+// 2種類のテンプレート関数が1つの構造体に集約して, メソッドに判別機能を持たせている
+struct has_iterator_impl
+{
+  template <typename T>
+  static std::true_type check(typename T::iterator*); // iterator型をもつメソッド
+
+  template <typename T>
+  static std::false_type check(...); // iterator型を持たないメソッド
+};
+
+// 判別用クラス
+template <typename T>
+class has_iterator : public decltype(has_iterator_impl::check<T>(nullptr))
+{};
+
+/* 判定 */
+int main(int, char**)
+{
+  static_assert(
+    has_iterator<std::vector<int>>(),
+    "vectorはiterator型を持っている");
+
+  static_assert(
+    has_iterator<int>(),
+    "intはiterator型を持っていない");
+
+  return 0;
+}
+
+```
