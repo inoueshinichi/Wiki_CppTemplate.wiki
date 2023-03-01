@@ -205,7 +205,9 @@ int main(int, char**)
 struct is_assignable_impl
 {
   template <typename T>
-  static auto check(T*) -> decltype(std::declval<T&>() = std::declval<const T&>(), std::true_type()); // 式が有効ならば decltype(std::true_type())となり, checkの戻り値の型はstd::true_typeになる
+  static auto check(T*) -> decltype(std::declval<T&>() = std::declval<const T&>(), std::true_type()); 
+  // 式が有効ならば decltype(std::true_type())となり, checkの戻り値の型はstd::true_typeになる
+  // 代入の是非は, `std::declval<T&>() = std::declval<const T&>()`で決まる.
 
   template <typename T>
   static auto check(...) -> std::false_type;
@@ -235,6 +237,7 @@ struct is_addable_impl
 {
   template <typename T, typename U>
   static auto check(T*, U*) -> decltype(std::declval<T>() + std::declval<U>(), std::true_type());
+  // 加算の是非は, `std::declval<T>() + std::declval<U>()`で決まる
 
   template <typename T, typename U>
   static auto check(...) -> std::false_type;
