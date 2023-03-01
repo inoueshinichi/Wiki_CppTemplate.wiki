@@ -3,5 +3,43 @@
 +
 +
 
+### SFINAE(Substitution Failure Is Not An Error)
++ 「置き換え失敗はエラーではない」という意味
++ テンプレート型の「置き換え失敗はエラーでない」を利用して, 静的なポリモーフィズムや関数のオーバーロードを実現する方法.
++ コンパイラは「置き換えに失敗」したら, そのテンプレート記述されたクラスや関数をスキップして別の候補を探す.
+
+### 簡単なSFINAEの例
+```
+#include <iostream>
+using namespace std;
+struct widget 
+{
+  typedef int value_type;
+};
+
+template <typename T>
+void something(typename T::value_type*)
+{
+  cout << "value_typeを持っている" << endl;
+}
+
+template <typename T>
+void something(...)
+{
+  cout << "それ以外" << endl;
+}
+
+int main(int, char**)
+{
+  something<widget>(0); // value_typeを持っている
+  something<int>(0);    // それ以外
+  return 0;
+}
+```
+
+### 注意事項
++ テンプレートクラス・テンプレート関数・テンプレートメソッドは, テンプレートされている文脈が正しい場合, コンパイル時にそれらのインスタンス(オブジェクト変数)を生成する
+
+
 
 ### std::enable_if
