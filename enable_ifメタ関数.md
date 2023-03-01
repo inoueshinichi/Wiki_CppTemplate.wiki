@@ -63,8 +63,52 @@ T operator+(const T& a, const T& b)
 + ENTITYがクラス型の場合`boost::enable_if<is_class<ENTITY>>::type`は`void`型になる.
 + nullptrは型のみに代入できる構文をもつ
 
+### 注意 C++11からC++14以降における変更点
++ `CLASS::type`を`CLASS_t`に変更可能(推奨)
++ `CLASS::value`を`CLASS_v`に変更可能(推奨)
++ コンパイル時の高階メタ関数による静的if文は使用しない(boost::enable_ifよりstd::enable_ifを使用しよう)
+
 ### C++標準(STL)版 enable_if
 ```
-#include <type_traits>
+#include <type_traits> // std::enable_if
+
+// クラス型を判別する構造体
+struct is_class_impl
+{
+  template <typename T>
+  static auto check(void (T::*)()) -> std::true_type;
+
+  template <typename T>
+  static auto check(...) -> std::false_type;
+};
+
+// クラス型を判別するクラス
+template <typename T>
+struct is_class : public decltype(is_class_impl::check<T>(nullptr))
+{};
+
+template <typename T>
+constexpr bool is_class_v = is_class<T>::value; // std::true_type or std::false_typeのvalue
+
+
+/* 判別 */
+
+// オーバーロード対象のテンプレート関数
+template <typename T, typename std::enable_if_t<is_class_v<T>>* = nullptr>
+void check_class(T v) { std::cout << "クラスです << std::endl; }
+template <typename T, typename std::enable_if_t<!is_class_v<T>>* = nullptr>
+void check_class(T v) { std::cout << "クラスではない" << std::endl; }
+
+struct X {};
+
+int main(int, char**)
+{
+  int i(100);
+  X x;
+  check_class<int>(i); // クラスではない
+  check_class<X>(x);   // クラスです
+}
 
 ```
+
+
