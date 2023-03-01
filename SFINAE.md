@@ -197,6 +197,8 @@ int main(int, char**)
 3. 要素が関数の場合, (オーバーロード解決の結果)呼び出し可能である
 + カンマ演算子(,)が左結合であることを利用する
 ```
+/* 代入式の有効性をチェック */
+
 // 代入可能か否かを判別する構造体
 #include <type_traits>
 #include <utility>
@@ -216,7 +218,6 @@ struct is_assignable : public decltype(is_assignable_impl::check<T>(nullptr))
 
 
 /* 判別 */
-
 struct A {};
 struct B { B& operator(const B&) = delete; };
 
@@ -227,4 +228,48 @@ int main(int, char**)
  
   return 0;
 }
+
+/* 加算式の有効性をチェック */
+// 加算可能か否かを判別する構造体
+struct is_addable_impl
+{
+  template <typename T, typename U>
+  static auto check(T*, U*) -> decltype(std::declval<T>() + std::declval<U>(), std::true_type());
+
+  template <typename T, typename U>
+  static auto check(...) -> std::false_type;
+};
+
+// 判別用クラス
+template <typename T, typename U>
+struct is_addable : public decltype(is_addable_impl::check<T,U>(nullptr,nullptr))
+{};
+
+/* 判定 */
+struct A 
+{ 
+  A operator+(const A& a, const A& b) 
+  {  
+    A c; c.x = a.x + b.x; return c; 
+  }
+
+  template <typename U>
+  A operator+(const A& a, const &U b)
+  {
+    A c; c.x = a.x + b.x;
+  }
+ };
+struct B {};
+
+int main(int, char**)
+{
+  cout << boolalpha;
+  cout << is_addable<A,A>::value << endl; // true
+  cout << is_addable<B,B>::value << endl; // false
+  cout << is_addable<A,B>::value << endl; // true
+  cout << is_addable<B,A>::value << endl; // false;
+  cout << is_addable<int,int>::value << endl; // true
+  cout << is_addable<float,int>::value << endl; //true
+  cout << is_addable<int,float>::value << endl; // true
+  cout <, is_addable<double,int>::value << endl; // true;
 ```
