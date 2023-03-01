@@ -49,13 +49,15 @@ int main(int, char**)
 
 ### 簡単な型特性メタ関数の例
 ```
-// 型がvoid型であるかを判定する型特性メタ関数
+/* 型がvoid型であるかを判定する型特性メタ関数 */
+// プライマリーテンプレートクラス
 template <typename T>
 struct is_void
 {
   static const bool value {false};
 };
 
+// 完全特殊化テンプレートクラス
 template<>
 struct is_void<void>
 {
