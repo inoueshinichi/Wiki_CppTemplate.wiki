@@ -133,7 +133,7 @@ struct has_iterator_impl
 
 // 判別用クラス
 template <typename T>
-class has_iterator : public decltype(has_iterator_impl::check<T>(nullptr)) 
+struct has_iterator : public decltype(has_iterator_impl::check<T>(nullptr)) 
 {}; // decletypeで一時変数から型を取得(std::true_type or std::false_type)
 
 /* 判定 */
@@ -150,4 +150,41 @@ int main(int, char**)
   return 0;
 }
 
+```
+
+### 型がクラスであるかを判定する(例)
++ クラス型はメンバーのアドレスを持つ
+```
+// クラス判別用構造体
+#include <type_traits>
+struct is_class_impl
+{
+  template <typename T>
+  static std::true_type check(int T::*);
+
+  template <typename T>
+  static std::false_type check(...);
+};
+
+// 判別用クラス
+template <typename T>
+struct is_class : public decltype(is_class_impl<T>::check(nullptr))
+{};
+
+
+/* 判定 */
+struct X {};
+
+int main(int, char**)
+{
+  static_cast(
+    is_class<X>::value,
+    "Xはクラス");
+
+  static_cast(
+    is_class<int>::value,
+    "intはクラスでない");
+
+  return 0;
+}
 ```
